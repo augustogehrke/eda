@@ -1,0 +1,17 @@
+
+Exercício 1: Adicionando um Novo Nível de Log
+Contexto: Você está trabalhando no sistema de logs do exemplo-direct-logs. A equipe de desenvolvimento precisa de um novo nível de log, debug, que não deve poluir os logs gerais nem os de erro.
+Sua Tarefa:
+Modifique o produtor-logs para que ele, ocasionalmente, envie mensagens com a routing key debug.
+Crie um novo consumidor, consumidor-debug.js, que irá se inscrever na exchange logs_direct_exchange.
+Este novo consumidor deve receber apenas as mensagens de debug e imprimi-las no console com um formato distinto (ex: [DEBUG] Mensagem de debug aqui...).
+Resultado Esperado: Ao rodar os 3 consumidores e o produtor, o terminal do consumidor-debug deve mostrar apenas as mensagens de debug, enquanto os outros dois consumidores (erros e geral) devem ignorá-las completamente.
+
+Exercício 2: Dashboard de Vendas por Continente
+Contexto: A diretoria de vendas gostou do exemplo-topic-vendas, mas agora eles querem um dashboard que monitore todas as vendas da América do Norte (EUA e Canadá) e outro para a América do Sul (Brasil e Argentina).
+Sua Tarefa:
+Modifique o produtor-vendas para incluir novas routing keys, como venda.ca.leste (Canadá) e venda.us.central.
+Crie um novo consumidor, consumidor-america-norte.js. Ele deve se inscrever na vendas_topic_exchange com um padrão de binding que capture todas as vendas dos EUA (us) e do Canadá (ca).
+Modifique o consumidor consumidor-brasil para se tornar um consumidor-america-sul, capturando todas as vendas do Brasil (br) e da Argentina (ar).
+Dica: Uma fila pode ter múltiplos bindings.
+Resultado Esperado: O consumidor da América do Norte deve receber mensagens como venda.us.leste e venda.ca.leste, mas não venda.br.sul. O consumidor da América do Sul deve receber venda.br.sul e venda.ar.sul, mas não as dos outros países.

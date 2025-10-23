@@ -1,0 +1,30 @@
+
+Exercício 1: Escalando o Consumo (Consumer Groups)
+Contexto: O volume de notificações no servico-notificacoes está aumentando e um único processo não está dando conta. Precisamos escalar o serviço para processar as mensagens em paralelo.
+Dado: O código da parte2-kafka, com o produtor e o servico-notificacoes.
+Sua Tarefa:
+Abra dois terminais separados.
+Em ambos, navegue até a pasta do servico-notificacoes.
+Inicie o serviço (node index.js) no primeiro terminal. Observe os logs.
+Agora, inicie o mesmo serviço no segundo terminal.
+Observe os logs de ambos os terminais e a aba "Consumers" no Kafka UI.
+Resultado Esperado: Você verá que as mensagens do tópico pedidos serão distribuídas entre os dois terminais. Um terminal processará o pedido 1, o outro o pedido 2, e assim por diante. Nenhuma mensagem será processada por ambos. No Kafka UI, você verá o groupId grupo-notificacoes com 2 membros ativos, e as partições do tópico distribuídas entre eles.
+
+
+Exercício 2: Reprocessando a Fila de Erros (DLQ Re-drive)
+Contexto: O padrão DLQ que implementamos no exemplo-kafka-dlq funcionou. Agora, as mensagens com erro estão no tópico pedidos.dlq. Após uma correção no sistema, precisamos reprocessar essas mensagens.
+Sua Tarefa:
+Crie um novo script chamado redrive-dlq.js.
+Este script deve ser um consumidor do tópico pedidos.dlq.
+Para cada mensagem que ele consumir da DLQ, ele deve atuar como um produtor e publicá-la de volta ao tópico original, pedidos.
+Resultado Esperado: Ao executar o script redrive-dlq.js, as mensagens que estavam paradas no tópico DLQ serão lidas e reenviadas ao tópico pedidos. O consumidor-com-dlq (que deve estar rodando) tentará processá-las novamente.
+Desafio Bônus: Antes de republicar a mensagem, modifique-a para corrigir o erro. Por exemplo, se o ID do pedido era 10 (múltiplo de 5), altere para 11 antes de reenviar.
+
+Exercício 3: Agregação em Tempo Real (Consumidor com Estado)
+Contexto: A equipe de business intelligence quer um dashboard simples que mostre, em tempo real, o número total de pedidos e o valor total vendido desde que o serviço iniciou.
+Sua Tarefa:
+Crie um novo consumidor, consumidor-agregador.js.
+Dentro do script, declare duas variáveis no escopo global: totalPedidos = 0 e valorTotalVendido = 0.
+Ao receber cada mensagem do tópico pedidos, incremente o totalPedidos e some o valor do pedido ao valorTotalVendido.
+A cada 10 segundos (usando setInterval), imprima no console as estatísticas atuais: [STATS] Pedidos: 150 | Valor Total: R$ 35,450.75.
+Resultado Esperado: O consumidor irá processar o stream de eventos e manter um estado agregado em memória, mostrando as estatísticas atualizadas periodicamente.

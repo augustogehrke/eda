@@ -1,0 +1,155 @@
+version: "3.8"
+
+services:
+  # ===========================================================
+  # CLUSTER 1
+  # ===========================================================
+  zookeeper1:
+    image: confluentinc/cp-zookeeper:${KAFKA_VERSION}
+    container_name: zookeeper1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  broker1:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker1
+    depends_on:
+      - zookeeper1
+    ports:
+      - "9092:9092"   # cliente externo
+      - "19092:19092" # comunicação interna
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper1:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,INTERNAL://0.0.0.0:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://broker1:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  broker2:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker2
+    depends_on:
+      - zookeeper1
+    ports:
+      - "9093:9093"
+      - "19093:19093"
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper1:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9093,INTERNAL://0.0.0.0:19093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9093,INTERNAL://broker2:19093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  broker3:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker3
+    depends_on:
+      - zookeeper1
+    ports:
+      - "9094:9094"
+      - "19094:19094"
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper1:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9094,INTERNAL://0.0.0.0:19094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9094,INTERNAL://broker3:19094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  # ===========================================================
+  # CLUSTER 2
+  # ===========================================================
+  zookeeper2:
+    image: confluentinc/cp-zookeeper:${KAFKA_VERSION}
+    container_name: zookeeper2
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 32181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "32181:32181"
+
+  broker4:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker4
+    depends_on:
+      - zookeeper2
+    ports:
+      - "39092:39092"
+      - "39192:39192"
+    environment:
+      KAFKA_BROKER_ID: 4
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper2:32181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:39092,INTERNAL://0.0.0.0:39192
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:39092,INTERNAL://broker4:39192
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  broker5:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker5
+    depends_on:
+      - zookeeper2
+    ports:
+      - "39093:39093"
+      - "39193:39193"
+    environment:
+      KAFKA_BROKER_ID: 5
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper2:32181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:39093,INTERNAL://0.0.0.0:39193
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:39093,INTERNAL://broker5:39193
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  broker6:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    container_name: broker6
+    depends_on:
+      - zookeeper2
+    ports:
+      - "39094:39094"
+      - "39194:39194"
+    environment:
+      KAFKA_BROKER_ID: 6
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper2:32181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:39094,INTERNAL://0.0.0.0:39194
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:39094,INTERNAL://broker6:39194
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  # ===========================================================
+  # KAFKA UI
+  # ===========================================================
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: cluster1
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker1:19092,broker2:19093,broker3:19094
+      KAFKA_CLUSTERS_1_NAME: cluster2
+      KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS: broker4:39192,broker5:39193,broker6:39194
+    depends_on:
+      - broker1
+      - broker4
+
+networks:
+  default:
+    name: kafka-net
